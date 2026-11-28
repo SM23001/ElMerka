@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ElMerka — Compra segura en El Salvador</title>
+  <meta name="description" content="Prototipo de ElMerka, marketplace con pago protegido, entrega a domicilio y subastas para los 14 departamentos de El Salvador.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,560;0,9..144,680;1,9..144,560&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+  <header id="site-header"></header>
+  <main id="main">
+    <section class="hero wrap">
+      <div>
+        <p class="eyebrow">Marketplace · 14 departamentos</p>
+        <h1>Compra <em>segura</em>, fácil y transparente</h1>
+        <p class="lede">Particulares y pequeños comercios compran y venden en todo El Salvador con el pago protegido, entrega a domicilio y reputación de transacciones reales. Desde el teléfono.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="catalogo.html">Ver anuncios</a>
+          <a class="btn btn-ghost" href="publicar.html">Quiero vender</a>
+        </div>
+        <ul class="pillars">
+          <li>Si el producto no llega o no coincide, se devuelve el 100 %.</li>
+          <li>El vendedor publica y un mensajero lo recoge en su casa.</li>
+          <li>Subastas para que el mercado ponga el precio.</li>
+        </ul>
+      </div>
+      <div class="hero-card">
+        <p class="seal">Pago protegido</p>
+        <a class="mini" href="producto.html?id=lm-iphone12">
+          <div class="visual" data-cat="tecnologia"><span>Tecnología</span></div>
+          <div class="mini-copy">
+            <p class="kicker">Compra ya · Usado</p>
+            <h2>iPhone 12 128 GB</h2>
+            <p class="meta">San Salvador · Ana Morales · Verificado</p>
+            <p class="price">$285.00</p>
+          </div>
+        </a>
+        <p class="hero-note">El dinero no se libera hasta que confirmas la entrega.</p>
+      </div>
+    </section>
+
+    <section class="section wrap">
+      <h2>Categorías</h2>
+      <div id="categorias" class="cat-grid"></div>
+    </section>
+
+    <section class="section wrap">
+      <div class="section-head">
+        <h2>Anuncios destacados</h2>
+        <a href="catalogo.html">Ver todos</a>
+      </div>
+      <div id="destacados" class="grid"></div>
+    </section>
+
+    <section class="section wrap">
+      <div class="section-intro">
+        <h2>Cómo funciona el Pago Seguro</h2>
+        <p>El dinero queda en custodia hasta que el producto llega como se anunció. ElMerka no vende los artículos: solo cobra comisión cuando la venta se completa.</p>
+      </div>
+      <ol class="step-grid">
+        <li>
+          <span>1</span>
+          <h3>Pagas</h3>
+          <p>Con tarjeta o transferencia, dentro de la plataforma.</p>
+        </li>
+        <li>
+          <span>2</span>
+          <h3>Queda retenido</h3>
+          <p>El precio del producto no es ingreso de ElMerka. Solo la comisión, al final.</p>
+        </li>
+        <li>
+          <span>3</span>
+          <h3>Lo recogen</h3>
+          <p>Un mensajero pasa por la casa u oficina del vendedor y lo lleva a tu puerta.</p>
+        </li>
+        <li>
+          <span>4</span>
+          <h3>Confirmas</h3>
+          <p>Si está bien, se libera el pago. Si no, tienes 48 horas para reclamar.</p>
+        </li>
+      </ol>
+    </section>
+
+    <aside class="promo wrap">
+      <p class="eyebrow">Lanzamiento · 90 días</p>
+      <h2>Comisión del 5 % para quien publica ahora</h2>
+      <p>La comisión general es 10 % sobre cada venta completada. En la apertura, los vendedores pagan 5 %.</p>
+      <a class="btn btn-primary" href="publicar.html">Publicar un anuncio</a>
+    </aside>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

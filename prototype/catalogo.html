@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Explorar — ElMerka</title>
+  <meta name="description" content="Anuncios de ejemplo en ElMerka: compra directa y subastas en los 14 departamentos.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,560;0,9..144,680;1,9..144,560&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+  <header id="site-header"></header>
+  <main id="main">
+    <div class="wrap page">
+      <header class="page-head">
+        <h1 id="catalogo-titulo">Explorar</h1>
+        <p id="catalogo-conteo"></p>
+      </header>
+      <form id="filtros" class="filters" action="catalogo.html" method="get">
+        <label>Buscar
+          <input type="search" name="q" placeholder="Nombre o vendedor">
+        </label>
+        <label>Categoría
+          <select name="categoria">
+            <option value="">Todas</option>
+          </select>
+        </label>
+        <label>Departamento
+          <select name="departamento">
+            <option value="">Todos</option>
+          </select>
+        </label>
+        <label>Modalidad
+          <select name="modalidad">
+            <option value="">Todas</option>
+            <option value="fijo">Compra ya</option>
+            <option value="subasta">Subasta</option>
+          </select>
+        </label>
+        <button class="btn btn-primary" type="submit">Filtrar</button>
+        <a class="btn btn-ghost" href="catalogo.html">Limpiar</a>
+      </form>
+      <div id="resultados" class="grid"></div>
+    </div>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/catalogo.js"></script>
+</body>
+</html>
