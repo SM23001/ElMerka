@@ -6,6 +6,7 @@ set -euo pipefail
 PVE_HOST="${PVE_HOST:-root@192.168.1.100}"
 VMID="${VMID:-101}"
 SERVE_PORT="${SERVE_PORT:-8766}"
+GUEST_USER="${GUEST_USER:-root}"
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 STAGE="$(mktemp -d)"
@@ -33,16 +34,23 @@ echo "$STATUS"
 if [[ "$STATUS" != *"running"* ]]; then
   echo "Starting VM $VMID"
   ssh "${SSH_OPTS[@]}" "$PVE_HOST" "qm start $VMID"
+  sleep 5
 fi
 
+install_over_ssh() {
+  local guest_ip="$1"
+  echo "Copying the prototype to ${GUEST_USER}@${guest_ip}"
+  scp "${SSH_OPTS[@]}" "$STAGE/elmerka-src.tar" "${GUEST_USER}@${guest_ip}:$REMOTE_TAR"
+  ssh "${SSH_OPTS[@]}" "${GUEST_USER}@${guest_ip}" "rm -rf '$REMOTE_DIR' && tar -C /tmp -xf '$REMOTE_TAR' && bash '$REMOTE_DIR/deploy/proxmox/guest-setup.sh' '$REMOTE_DIR'"
+  echo "Open http://${guest_ip}/"
+}
+
 echo "Waiting for the guest agent"
-ssh "${SSH_OPTS[@]}" "$PVE_HOST" "for i in \$(seq 1 30); do qm guest cmd $VMID ping >/dev/null 2>&1 && exit 0; sleep 2; done; echo 'Guest agent did not answer. Install qemu-guest-agent in VM $VMID.' >&2; exit 1"
-
-echo "Copying the prototype to the Proxmox host"
-scp "${SSH_OPTS[@]}" "$STAGE/elmerka-src.tar" "$PVE_HOST:$REMOTE_TAR"
-
-echo "Serving the bundle to the guest and installing nginx"
-ssh "${SSH_OPTS[@]}" "$PVE_HOST" "bash -s" -- "$VMID" "$SERVE_PORT" "$REMOTE_TAR" "$REMOTE_DIR" <<'REMOTE'
+if ssh "${SSH_OPTS[@]}" "$PVE_HOST" "for i in \$(seq 1 8); do qm guest cmd $VMID ping >/dev/null 2>&1 && exit 0; sleep 2; done; exit 1"; then
+  echo "Copying the prototype to the Proxmox host"
+  scp "${SSH_OPTS[@]}" "$STAGE/elmerka-src.tar" "$PVE_HOST:$REMOTE_TAR"
+  echo "Serving the bundle to the guest and installing nginx"
+  ssh "${SSH_OPTS[@]}" "$PVE_HOST" "bash -s" -- "$VMID" "$SERVE_PORT" "$REMOTE_TAR" "$REMOTE_DIR" <<'REMOTE'
 set -euo pipefail
 VMID="$1"
 SERVE_PORT="$2"
@@ -118,3 +126,47 @@ if not ips:
 print("Open http://%s/" % ips[0])
 PY
 REMOTE
+  exit 0
+fi
+
+echo "Guest agent is not installed. Finding the guest address and using SSH."
+GUEST_IP="$(ssh "${SSH_OPTS[@]}" "$PVE_HOST" "bash -s" -- "$VMID" <<'REMOTE'
+set -euo pipefail
+VMID="$1"
+MAC="$(qm config "$VMID" | sed -n 's/.*virtio=\([^,]*\).*/\1/p' | tr '[:upper:]' '[:lower:]')"
+if [[ -z "$MAC" ]]; then
+  echo "VM $VMID has no virtio MAC address." >&2
+  exit 1
+fi
+CIDR="$(ip -4 -o addr show dev vmbr0 scope global | awk '{print $4; exit}')"
+if [[ -z "$CIDR" ]]; then
+  echo "vmbr0 has no IPv4 address." >&2
+  exit 1
+fi
+python3 - "$CIDR" <<'PY'
+import ipaddress, subprocess, sys
+net = ipaddress.ip_interface(sys.argv[1]).network
+procs = []
+for host in net.hosts():
+    procs.append(subprocess.Popen(
+        ["ping", "-c", "1", "-W", "1", str(host)],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    ))
+    if len(procs) >= 64:
+        for proc in procs:
+            proc.wait()
+        procs = []
+for proc in procs:
+    proc.wait()
+PY
+IP="$(ip neigh show | awk -v mac="$MAC" 'tolower($0) ~ mac && $1 ~ /^[0-9]+\./ {print $1; exit}')"
+if [[ -z "$IP" ]]; then
+  echo "VM $VMID did not answer ARP on $CIDR." >&2
+  exit 1
+fi
+printf '%s\n' "$IP"
+REMOTE
+)"
+
+install_over_ssh "$GUEST_IP"
